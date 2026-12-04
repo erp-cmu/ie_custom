@@ -1,0 +1,325 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:ie_code",
+ "creation": "2026-12-04 14:11:12.052267",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ie_code",
+  "employee",
+  "academic_rank",
+  "is_phd",
+  "cb_identity",
+  "profile_image",
+  "names_section",
+  "firstname_th",
+  "lastname_th",
+  "full_name_th",
+  "cb_names",
+  "firstname_en",
+  "lastname_en",
+  "name_suffix_en",
+  "full_name_en",
+  "contact_section",
+  "primary_email",
+  "secondary_email",
+  "additional_email",
+  "cb_contact",
+  "phones",
+  "education_section",
+  "education",
+  "profile_section",
+  "admin_position_th",
+  "admin_position_en",
+  "research_areas",
+  "cb_profile",
+  "cv_file",
+  "link_research_gate",
+  "link_google_scholar",
+  "link_linkedin",
+  "link_personal_homepage",
+  "website_section",
+  "display_order",
+  "cb_website",
+  "display_website"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "ie_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "IE Code",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "employee",
+   "options": "Employee",
+   "unique": 1
+  },
+  {
+   "fieldname": "academic_rank",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "academic_rank",
+   "options": "\nlecturer\nassistant_professor\nassociate_professor\nprofessor\nprofessor_emeritus\nprofessor_practice"
+  },
+  {
+   "fieldname": "is_phd",
+   "fieldtype": "Select",
+   "label": "Is PhD",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "cb_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "profile_image",
+   "fieldtype": "Attach Image",
+   "label": "profile_image"
+  },
+  {
+   "fieldname": "names_section",
+   "fieldtype": "Section Break",
+   "label": "Name"
+  },
+  {
+   "fieldname": "firstname_th",
+   "fieldtype": "Data",
+   "label": "firstname_th",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lastname_th",
+   "fieldtype": "Data",
+   "label": "lastname_th",
+   "reqd": 1
+  },
+  {
+   "fieldname": "full_name_th",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "full_name_th",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_names",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "firstname_en",
+   "fieldtype": "Data",
+   "label": "firstname_en",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lastname_en",
+   "fieldtype": "Data",
+   "label": "lastname_en",
+   "reqd": 1
+  },
+  {
+   "fieldname": "name_suffix_en",
+   "fieldtype": "Select",
+   "label": "name_suffix_en",
+   "options": "\nPh.D.\nD.Eng\nM.Eng"
+  },
+  {
+   "fieldname": "full_name_en",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "full_name_en",
+   "read_only": 1
+  },
+  {
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "primary_email",
+   "fieldtype": "Data",
+   "label": "primary_email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "secondary_email",
+   "fieldtype": "Data",
+   "label": "secondary_email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "additional_email",
+   "fieldtype": "Data",
+   "label": "additional_email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "cb_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phones",
+   "fieldtype": "Table",
+   "label": "phones",
+   "options": "IE Phone"
+  },
+  {
+   "fieldname": "education_section",
+   "fieldtype": "Section Break",
+   "label": "Education"
+  },
+  {
+   "fieldname": "education",
+   "fieldtype": "Table",
+   "label": "education",
+   "options": "IE Faculty Education"
+  },
+  {
+   "fieldname": "profile_section",
+   "fieldtype": "Section Break",
+   "label": "Profile"
+  },
+  {
+   "description": "One line per row, as shown on the website",
+   "fieldname": "admin_position_th",
+   "fieldtype": "Small Text",
+   "label": "admin_position_th"
+  },
+  {
+   "description": "One line per row, as shown on the website",
+   "fieldname": "admin_position_en",
+   "fieldtype": "Small Text",
+   "label": "admin_position_en"
+  },
+  {
+   "fieldname": "research_areas",
+   "fieldtype": "Table MultiSelect",
+   "label": "research_areas",
+   "options": "IE Faculty Research Area"
+  },
+  {
+   "fieldname": "cb_profile",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cv_file",
+   "fieldtype": "Attach",
+   "label": "CV File"
+  },
+  {
+   "fieldname": "link_research_gate",
+   "fieldtype": "Data",
+   "label": "link_research_gate",
+   "options": "URL"
+  },
+  {
+   "fieldname": "link_google_scholar",
+   "fieldtype": "Data",
+   "label": "link_google_scholar",
+   "options": "URL"
+  },
+  {
+   "fieldname": "link_linkedin",
+   "fieldtype": "Data",
+   "label": "link_linkedin",
+   "options": "URL"
+  },
+  {
+   "fieldname": "link_personal_homepage",
+   "fieldtype": "Data",
+   "label": "link_personal_homepage",
+   "options": "URL"
+  },
+  {
+   "fieldname": "website_section",
+   "fieldtype": "Section Break",
+   "label": "Website"
+  },
+  {
+   "fieldname": "display_order",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "display_order"
+  },
+  {
+   "fieldname": "cb_website",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "display_website",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "display_website"
+  }
+ ],
+ "grid_page_length": 50,
+ "image_field": "profile_image",
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-04 14:32:19.488939",
+ "modified_by": "Administrator",
+ "module": "IE People",
+ "name": "IE Faculty",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "IE Website Reader"
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "search_fields": "full_name_en,full_name_th,employee",
+ "show_title_field_in_link": 1,
+ "sort_field": "display_order",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "full_name_en",
+ "track_changes": 1
+}

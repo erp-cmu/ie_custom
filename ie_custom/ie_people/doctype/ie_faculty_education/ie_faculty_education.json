@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-04 14:11:11.886418",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "degree_abbre_th",
+  "degree_th",
+  "degree_abbre_en",
+  "degree_en",
+  "cb1",
+  "year_graduated_th",
+  "year_graduated_en",
+  "cb2",
+  "institution_th",
+  "institution_en",
+  "field_th",
+  "field_en"
+ ],
+ "fields": [
+  {
+   "fieldname": "degree_abbre_th",
+   "fieldtype": "Data",
+   "label": "degree_abbre_th"
+  },
+  {
+   "fieldname": "degree_th",
+   "fieldtype": "Data",
+   "label": "degree_th"
+  },
+  {
+   "columns": 1,
+   "fieldname": "degree_abbre_en",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "degree_abbre_en"
+  },
+  {
+   "fieldname": "degree_en",
+   "fieldtype": "Data",
+   "label": "degree_en"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "year_graduated_th",
+   "fieldtype": "Int",
+   "label": "year_graduated_th"
+  },
+  {
+   "columns": 1,
+   "fieldname": "year_graduated_en",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "year_graduated_en"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "institution_th",
+   "fieldtype": "Data",
+   "label": "institution_th"
+  },
+  {
+   "columns": 4,
+   "fieldname": "institution_en",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "institution_en"
+  },
+  {
+   "fieldname": "field_th",
+   "fieldtype": "Data",
+   "label": "field_th"
+  },
+  {
+   "columns": 4,
+   "fieldname": "field_en",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "field_en"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-04 14:11:11.886418",
+ "modified_by": "Administrator",
+ "module": "IE People",
+ "name": "IE Faculty Education",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

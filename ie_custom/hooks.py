@@ -96,7 +96,7 @@ required_apps = ["erpnext"]
 # ------------
 
 # before_install = "ie_custom.install.before_install"
-# after_install = "ie_custom.install.after_install"
+after_install = "ie_custom.ie_people.setup.after_install"
 
 # Uninstallation
 # ------------
@@ -159,13 +159,11 @@ required_apps = ["erpnext"]
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Employee": {
+		"validate": "ie_custom.ie_people.employee.validate",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
