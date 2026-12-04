@@ -42,20 +42,18 @@ Rules that are already in the code:
 
 ## Production rollout (not done yet)
 
-The import scripts are outside the repository, in `<bench>/ie_people_import/` on the
-development machine: `wpdump.py`, `wp_people.py`, `import_people.py`, `set_cmu_emails.py`,
-and `wp_images/`. They also need the WordPress backup (database dump and `IE2014` CV folder)
-and the CMU email spreadsheet. Copy them to the production server before the WordPress backup
-is deleted.
+The import scripts and their data are outside the repository, in `<bench>/ie_people_import/`
+on the development machine. The folder is self-contained (WordPress tables, CVs, photos, CMU email
+sheet) and has its own README. It holds personal data: copy it to the server, do not commit it.
 
-1. Back up the production site.
+1. Back up the production site: `bench --site <site> backup --with-files`.
 2. Pull this app and run `bench --site <site> migrate`. The `create_ie_people_roles` patch
    creates the IE Website Reader role.
-3. From `<bench>/sites`, run the import:
-   `../env/bin/python -I <dir>/import_people.py <site> <wordpress-dir> <dir>/wp_images`
-4. Run `../env/bin/python -I <dir>/set_cmu_emails.py <site> <cmu-email.xlsx>`. This is a dry
-   run. Read the output, then run it again with `--commit`. Users renamed by this script must
-   log in with their new address (the password does not change).
+3. From `<bench>/sites`, as the bench user:
+   `../env/bin/python -I <dir>/import_people.py <site>`
+4. `../env/bin/python -I <dir>/set_cmu_emails.py <site>` is a dry run. Read the output, then run
+   it again with `--commit`. Users renamed by this script must log in with their new address (the
+   password does not change).
 5. Create the website worker account: a **Website User** with only the IE Website Reader role.
    Generate its API key and secret, and give them to the website worker as
    `Authorization: token <key>:<secret>`.

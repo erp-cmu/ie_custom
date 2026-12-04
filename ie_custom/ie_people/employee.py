@@ -11,7 +11,9 @@ CMU_DOMAIN = "@cmu.ac.th"
 
 
 def validate(doc, method=None):
-	if not doc.company_email:
+	# Check only a new or changed value: older records may still hold a non-CMU address, and
+	# unrelated saves (name sync from IE Faculty / IE Staff, HR edits) must not fail on it.
+	if not doc.company_email or not doc.has_value_changed("company_email"):
 		return
 	doc.company_email = doc.company_email.strip().lower()
 	if not doc.company_email.endswith(CMU_DOMAIN):
