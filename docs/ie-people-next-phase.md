@@ -118,6 +118,9 @@ assignments by IE code. Copy it to `<bench>/ie_people_import/` on the server.
    Check the output:
    - one line per Employee (49), with `NEW` for each account that is created (38 on the
      development copy);
+   - a `name: '<old>' -> '<new>'` line under each old account that still has the WordPress
+     display name (e.g. `ผศ.ดร.… (NR) Assistant Professor …`). It gets the Employee's Thai first
+     and last name, like the new accounts (7 on the development copy: US, WS, AC, NR, TP, KP, SS);
    - NR with all four profiles and `(sees all Employees)`, WT with IE Travel Admin, TK with
      IE Curriculum Admin, everyone else with `roles=['Employee']`;
    - `disabled` for the shared faculty account;
