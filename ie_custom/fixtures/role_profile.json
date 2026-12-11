@@ -1,0 +1,23 @@
+[
+ {
+  "doctype": "Role Profile",
+  "modified": "2026-12-11 12:00:00.000000",
+  "name": "IE HR",
+  "role_profile": "IE HR",
+  "roles": [
+   {"doctype": "Has Role", "role": "Employee"},
+   {"doctype": "Has Role", "role": "HR Manager"},
+   {"doctype": "Has Role", "role": "HR User"}
+  ]
+ },
+ {
+  "doctype": "Role Profile",
+  "modified": "2026-12-11 12:00:00.000000",
+  "name": "IE System Admin",
+  "role_profile": "IE System Admin",
+  "roles": [
+   {"doctype": "Has Role", "role": "Employee"},
+   {"doctype": "Has Role", "role": "System Manager"}
+  ]
+ }
+]

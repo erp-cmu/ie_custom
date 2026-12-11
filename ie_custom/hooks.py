@@ -277,3 +277,7 @@ doc_events = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# Role Profiles "IE HR" and "IE System Admin", imported on migrate from fixtures/. Other apps ship
+# their own: "IE Travel Admin" (ie_travel), "IE Curriculum Admin" (ie_edu).
+fixtures = [{"dt": "Role Profile", "filters": [["name", "in", ["IE HR", "IE System Admin"]]]}]

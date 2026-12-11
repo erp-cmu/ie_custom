@@ -43,7 +43,10 @@ Rules that are already in the code:
    the person's `@cmu.ac.th` address (US, WS, AC, TP). TK's Employee is linked to their existing
    account.
 
-## Production rollout (not done yet)
+## Production rollout of the import
+
+Steps 1–4 and the Faculty/Staff designation patch were done on production (2026-12). Steps 5–6
+(the website worker account) were not confirmed.
 
 The import scripts and their data are outside the repository, in `<bench>/ie_people_import/`
 on the development machine. The folder is self-contained (WordPress tables, CVs, photos, CMU email
@@ -65,48 +68,90 @@ sheet) and has its own README. It holds personal data: copy it to the server, do
 
 All scripts are safe to run again.
 
-## Next phase: user accounts and minimal permissions
+## User accounts and permissions (done on ic2, 2026-12-11)
 
-### Decisions needed
+Decisions:
 
-1. **Login method.** Password login, or CMU Microsoft (Entra ID / Office 365) single sign-on
-   through a Frappe Social Login Key. With SSO, accounts need no ERPNext password, and the
-   `@cmu.ac.th` Company Email matches the Microsoft account.
-2. **What faculty can do.** Suggested: Employee Self Service, and create and read their own travel
-   projects and related records.
-3. **What staff can do.** Suggested: as faculty, plus the roles for the travel process.
-   Decide who approves travel, and who makes the journal entries.
-4. **Profile self-service.** Can each person edit their own IE Faculty / IE Staff profile
-   (phones, links, research areas, CV, public emails), or does HR maintain all of it?
-   If self-service: add a permission rule limited to the record whose Employee has
-   `user_id` = the session user, and limit which fields they can change.
-5. **Existing accounts.** 10 non-admin accounts have every role, including System Manager.
-   Reduce them to the new role profiles. Decide who keeps System Manager.
-6. **Shared account.** A shared `faculty@cmu.ac.th` account exists. Keep, disable, or delete.
+- Login is by password for now. Microsoft (CMU) single sign-on may come later.
+- Every Employee has a User (the `@cmu.ac.th` Company Email), created with no password and no
+  welcome email. Faculty do not know about the system yet.
+- Everyone has the **Employee** role only (HRMS self-service: their own Employee record), unless
+  they have a duty below. Faculty get no other permissions until that is decided.
+- Duties are Role Profiles. A user can have several. Each app ships its own as a fixture:
 
-### Work, after the decisions
+| Role Profile | App | Roles | Who |
+|---|---|---|---|
+| IE System Admin | ie_custom | System Manager | NR |
+| IE HR | ie_custom | HR Manager, HR User (maintains IE Faculty / IE Staff) | NR |
+| IE Travel Admin | ie_travel | Projects Manager, Projects User, Accounts User | WT, NR |
+| IE Curriculum Admin | ie_edu | EDU Manager (new role, full access to EDU IE) | TK, NR |
 
-1. Create a **Role Profile** for faculty and one for staff, and a **Module Profile** for each
-   so that people see only the modules they use. Put these in this app as fixtures or create
-   them in a patch, so production gets the same set.
-2. Create a User for each Employee without one: email = `Employee.company_email`, the role
-   profile and module profile for faculty or staff, `send_welcome_email` as decided in
-   decision 1. Link `Employee.user_id`. Write this as a script that is safe to run again, like
-   `set_cmu_emails.py`.
-3. Reduce the roles of the existing all-roles accounts (decision 5).
-4. If profile self-service is chosen, add the permission rule and test it with a non-admin user.
-5. Check the dock and sidebars as a faculty user and as a staff user. Remove what they should not
-   see.
-6. Test with one faculty and one staff account before you send logins to everyone.
+- Every profile also has the Employee role, because ERPNext adds it to every user linked to an
+  Employee, and a Role Profile sets the user's roles exactly.
+- "Create User Permission" on the Employee limits a person to their own Employee record. It is off
+  for NR (HR needs to see everyone).
+- The shared faculty account is disabled. It was used for capstone evaluation in Sep 2026.
+- The 6 default ERPNext Role Profiles were deleted (patch `remove_default_role_profiles`).
+- The EDU IE, IE Capstone and IE Travel tiles show only to users who can read the app's main
+  doctype (`<app>.permissions.has_app_permission`).
 
-### Notes for the implementer
+### Production rollout (not done yet)
 
-- When you add a DocPerm row in a doctype JSON, set every flag explicitly. Frappe gives a new row
-  with only `read: 1` the defaults write, create, delete, share and others.
-- `ie_code` normalization must happen in `before_insert`: `autoname = field:ie_code` assigns the
-  name before `validate`.
-- Do not change login emails directly in the database. Rename the User (`frappe.rename_doc`),
-  which also moves owner and modified_by on existing records.
+The changes are in four apps (ie_custom, ie_edu, ie_travel, ie_capstone_project) and one script,
+`setup_accounts.py`, in the import folder. The script is not in a repository: it lists role
+assignments by IE code. Copy it to `<bench>/ie_people_import/` on the server.
+
+1. On the development machine, commit and push the four apps.
+2. On the server, back up the site:
+   `bench --site <site> backup --with-files`
+3. Pull the four apps (`git pull` in each `<bench>/apps/<app>`, or `bench update --pull`).
+4. `bench --site <site> migrate`. Look for these in the output:
+   - `ie_edu.patches.create_edu_roles` (creates the EDU Manager role)
+   - `ie_custom.patches.remove_default_role_profiles` (deletes the 6 default profiles; a profile
+     that is assigned to a user is kept and printed)
+   - the fixtures create the Role Profiles IE System Admin, IE HR, IE Travel Admin and
+     IE Curriculum Admin.
+5. `bench restart`, so the web workers load the new code (app tile checks, permissions).
+6. From `<bench>/sites`, as the bench user (not with sudo), dry run:
+   `<bench>/env/bin/python -I <bench>/ie_people_import/setup_accounts.py <site>`
+
+   Check the output:
+   - one line per Employee (49), with `NEW` for each account that is created (38 on the
+     development copy);
+   - NR with all four profiles and `(sees all Employees)`, WT with IE Travel Admin, TK with
+     IE Curriculum Admin, everyone else with `roles=['Employee']`;
+   - `disabled` for the shared faculty account;
+   - `not linked to an Employee, left as is` for the shared admin account;
+   - `DRY RUN, rolled back` at the end.
+
+   Any error or an unexpected line: stop. Nothing has changed.
+7. Apply: run the same command with `--commit` at the end.
+8. Check that no email was sent: Email Queue (`/desk/email-queue`) has no new rows.
+9. Set WT's password: User → WT's account → Password (or "Reset Password" if the site can send
+   email). New accounts have no password until one is set.
+10. Test in a private browser window: log in as WT and check that the apps screen shows IE Travel
+    and that the travel projects open. Log in as TK and check EDU IE.
+
+To undo: restore the backup from step 2. Running the script again is safe.
+
+### Still open
+
+1. **Faculty permissions**: EDU Course CI, capstone evaluation (a Capstone Evaluator role in
+   ie_capstone_project), own travel projects (needs a Project-to-Employee link).
+2. **Capstone**: CAP doctypes are System Manager only. Add Capstone Manager / Evaluator roles
+   before the next evaluation round.
+3. **More curriculum admins**: add them to `ASSIGN` in `setup_accounts.py`, or assign the
+   IE Curriculum Admin profile in the User form.
+4. **Test accounts** for each Role Profile, on development sites only. Use `@example.com`
+   addresses: `cmu.com` is not a CMU domain, and mail to it goes to a third party.
+5. **The shared admin account** (created all travel data) still has every role. Disable it on
+   production once WT works in the system.
+6. **Accounts User** (needed for journal entries) also allows other accounting documents. If that
+   is too broad, replace it with a custom role that has only Journal Entry and GL Entry.
+7. **Site-level permission overrides**: 446 Custom DocPerm rows on 72 doctypes, made in the past
+   through Role Permission Manager. They replace the standard permissions of those doctypes.
+   Review them when faculty get permissions.
+8. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
 
 ## Other open items
 
