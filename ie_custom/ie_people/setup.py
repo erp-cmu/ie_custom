@@ -1,6 +1,7 @@
 import frappe
 
 WEBSITE_READER = "IE Website Reader"
+DESIGNATIONS = ("Faculty", "Staff")  # the only designations in use; set by the profiles
 
 
 def ensure_roles():
@@ -18,5 +19,12 @@ def ensure_roles():
 		}).insert(ignore_permissions=True)
 
 
+def ensure_designations():
+	for name in DESIGNATIONS:
+		if not frappe.db.exists("Designation", name):
+			frappe.get_doc({"doctype": "Designation", "designation_name": name}).insert(ignore_permissions=True)
+
+
 def after_install():
 	ensure_roles()
+	ensure_designations()

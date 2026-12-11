@@ -20,6 +20,9 @@ Rules that are already in the code:
 
 - The profile owns the names. On save, `ie_people/profile.py` copies the Thai first and last name
   and `ie_code` (as `employee_number`) to the linked Employee. The sync is one-way.
+- Employee designation is only **Faculty** or **Staff**, set by the profile on save. Faculty rank
+  is in `IE Faculty.academic_rank`. A staff member's official CMU position title
+  (e.g. นักจัดการงานทั่วไป) is in `IE Staff.official_position_th` (internal, not in the API).
 - The three profile emails (`primary_email`, `secondary_email`, `additional_email`) are public.
   Each person decides what to show. They are not used for login.
 - The internal email is `Employee.company_email`. It must be the person's `@cmu.ac.th` address

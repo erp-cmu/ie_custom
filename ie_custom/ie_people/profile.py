@@ -8,9 +8,12 @@ PROFILE_DOCTYPES = ("IE Faculty", "IE Staff")
 class IEProfile(Document):
 	"""Shared behaviour of IE Faculty and IE Staff.
 
-	The profile is the source of a person's names and IE code. Saving it copies them to the
-	linked Employee (Thai names into first/last name, the code into `employee_number`).
+	The profile is the source of a person's names, IE code and designation. Saving it copies them
+	to the linked Employee (Thai names into first/last name, the code into `employee_number`, and
+	the subclass's `designation`: Faculty or Staff).
 	"""
+
+	designation: str  # set by each subclass
 
 	def before_insert(self):
 		# The record is named after the code before `validate` runs, so normalise it here first.
@@ -45,6 +48,7 @@ class IEProfile(Document):
 			"middle_name": None,
 			"last_name": self.lastname_th,
 			"employee_number": self.ie_code,
+			"designation": self.designation,
 		}
 		if all(employee.get(field) == value for field, value in values.items()):
 			return

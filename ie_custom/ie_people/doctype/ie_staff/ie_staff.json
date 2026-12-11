@@ -30,6 +30,7 @@
   "phones",
   "position_section",
   "position_th",
+  "official_position_th",
   "cb_position",
   "position_en",
   "website_section",
@@ -74,7 +75,7 @@
    "fieldname": "title_th",
    "fieldtype": "Select",
    "label": "title_th",
-   "options": "\n\u0e19\u0e32\u0e22\n\u0e19\u0e32\u0e07\n\u0e19\u0e32\u0e07\u0e2a\u0e32\u0e27"
+   "options": "\nนาย\nนาง\nนางสาว"
   },
   {
    "fieldname": "firstname_th",
@@ -169,6 +170,12 @@
    "label": "position_th"
   },
   {
+   "description": "Official CMU position title (ตำแหน่งตามสายงาน), e.g. นักจัดการงานทั่วไป. Internal: not sent to the website.",
+   "fieldname": "official_position_th",
+   "fieldtype": "Data",
+   "label": "official_position_th"
+  },
+  {
    "fieldname": "cb_position",
    "fieldtype": "Column Break"
   },
@@ -206,7 +213,7 @@
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-04 14:32:19.650362",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "IE People",
  "name": "IE Staff",

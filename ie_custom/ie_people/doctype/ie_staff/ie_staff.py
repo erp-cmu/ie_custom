@@ -5,4 +5,4 @@ from ie_custom.ie_people.profile import IEProfile
 
 
 class IEStaff(IEProfile):
-	pass
+	designation = "Staff"
