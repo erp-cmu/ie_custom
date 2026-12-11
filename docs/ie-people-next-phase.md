@@ -68,7 +68,7 @@ sheet) and has its own README. It holds personal data: copy it to the server, do
 
 All scripts are safe to run again.
 
-## User accounts and permissions (done on ic2, 2026-12-11)
+## User accounts and permissions (done on ic2 and production, 2026-12-11)
 
 Decisions:
 
@@ -95,7 +95,11 @@ Decisions:
 - The EDU IE, IE Capstone and IE Travel tiles show only to users who can read the app's main
   doctype (`<app>.permissions.has_app_permission`).
 
-### Production rollout (not done yet)
+### Production rollout (done, 2026-12-11)
+
+Done on production with the steps below. The old accounts that still had the WordPress display
+name were renamed to the Employee's Thai name by `setup_accounts.py`. The steps are kept for
+another site and for re-runs.
 
 The changes are in four apps (ie_custom, ie_edu, ie_travel, ie_capstone_project) and one script,
 `setup_accounts.py`, in the import folder. The script is not in a repository: it lists role
