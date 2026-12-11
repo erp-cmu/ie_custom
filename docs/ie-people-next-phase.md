@@ -151,8 +151,8 @@ To undo: restore the backup from step 2. Running the script again is safe.
    IE Curriculum Admin profile in the User form.
 4. **Test accounts** for each Role Profile, on development sites only. Use `@example.com`
    addresses: `cmu.com` is not a CMU domain, and mail to it goes to a third party.
-5. **The shared admin account** (created all travel data) still has every role. Disable it on
-   production once WT works in the system.
+5. **The shared admin account** (created all travel data) still has every role. Rename it (see
+   "Rename the shared accounts" below), and disable it on production once WT works in the system.
 6. **Accounts User** (needed for journal entries) also allows other accounting documents. If that
    is too broad, replace it with a custom role that has only Journal Entry and GL Entry.
 7. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
@@ -175,6 +175,41 @@ output lists the doctypes that were reset. Then log in as WT and check the trave
 
 Rule from now on: do not change permissions in Role Permission Manager (it creates the copies
 again). Add roles and permissions in the IE apps, shipped as fixtures or in the doctype JSON.
+
+## Rename the shared accounts (planned, not done)
+
+Two shared accounts get names that say what they were, so the history (Created by, Modified by)
+stays readable. Do it on ic2 first, then on production.
+
+| Now | New email | New Full Name | After |
+|---|---|---|---|
+| `erp_admin@cmu.com` ("Admin User") | `shared-admin-wt-ps@example.com` | Shared admin (WT / PS, 2024–2026) | Stays enabled for now (see Still open 5) |
+| `faculty@cmu.ac.th` ("Faculty User") | `faculty@example.com` | Shared faculty account (capstone, Sep 2026) | Disabled (it already is) |
+
+The shared admin account was used by WT (wimutita.p) and PS (pornsuda.s). It owns about 10,500
+rows on ic2: all projects, tasks, journal entries and GL entries of IE Travel. The faculty account
+was used for capstone evaluation in Sep 2026 and owns almost nothing.
+
+Steps, in the web interface, as Administrator (or NR):
+
+1. Back up the site: `bench --site <site> backup`.
+2. User → the account → ⋯ → **Rename** (or click the title). Enter the new email. Do not tick
+   Merge. Frappe updates `owner` / `modified_by` in every table, all Link fields, user settings and
+   private workspaces. A large rename can run as a background job: wait until the User list shows
+   the new name.
+3. In the same User form, set First Name (and clear Last Name) to the new Full Name. The desk shows
+   this name, not the email.
+4. Faculty account: check that **Enabled** is off.
+5. The rename logs the account out. The password does not change; whoever still uses the shared
+   admin account logs in with the new email. `@example.com` gets no mail, so a password reset by
+   email is not possible: set a password in the User form if needed.
+6. Check: a travel Project and a Journal Entry show the new name under Created by; WT can still
+   open the travel projects.
+7. In `setup_accounts.py`, change `DISABLE = ["faculty@cmu.ac.th"]` to
+   `DISABLE = ["faculty@example.com"]`. In this note, update the lines that name the old accounts.
+
+Not changed by the rename: old text inside Version history and Comments, and the `owner` value in
+a few report and chart JSON files in the ie_travel repository. Neither affects how the site works.
 
 ## Other open items
 
