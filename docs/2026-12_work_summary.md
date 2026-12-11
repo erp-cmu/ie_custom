@@ -1,8 +1,8 @@
-# IE People: status and next phase
+# Work summary, 2026-12: IE People, user accounts and permissions
 
-This note is for the people and agents who continue the IE People work. It records what is
-done, what production still needs, and the open decisions for the next phase (user accounts and
-permissions).
+This note is for the people and agents who continue this work. It records what was done in
+December 2026, the decisions behind it, and the steps to repeat it on another site. Open issues
+and unfinished tasks are in [todo.md](todo.md).
 
 ## Background
 
@@ -32,7 +32,29 @@ Rules that are already in the code:
   private files; the worker downloads them with the same token. There is no public URL.
 - Only profiles with `display_website = 1` are returned by the API.
 
-## Done (on the development copy, ic2)
+## Development copy (ic2) is a clone of production (2026-12-11)
+
+On 2026-12-11 the local site ic2 was replaced with a copy of the production database and files,
+for further development. The copy was made after all of the production work below (last change on
+production: about 21:00). No patch was pending, so ic2 is the same as production. The database of
+the development copy from before the clone is kept in
+`sites/ic2/private/backups/20261211_171239-ic2-database.sql.gz`.
+
+State of production (and ic2) at the clone:
+
+| Item | State |
+|---|---|
+| IE People import (49 Employees), `@cmu.ac.th` Company Emails, Faculty/Staff designations | Done |
+| Role Profiles (4 IE profiles; default ones deleted), EDU Manager role | Done |
+| User accounts (`setup_accounts.py`): 53 users, 50 enabled | Done |
+| Shared accounts renamed and disabled | Done |
+| Custom DocPerm reset (0 rows left) | Done |
+| Website worker account (IE Website Reader) | **Not done**: no user has the role (see [todo.md](todo.md)) |
+
+Sections below that say "ic2 not yet" or "production not yet" were written before the clone. All
+of that work is now on both sites.
+
+## Done (on the development copy, before the clone)
 
 1. IE People doctypes, permissions, and the website API.
 2. Import of 37 faculty and 12 staff, with photos, CVs, education, phones, and research areas.
@@ -46,7 +68,8 @@ Rules that are already in the code:
 ## Production rollout of the import
 
 Steps 1–4 and the Faculty/Staff designation patch were done on production (2026-12). Steps 5–6
-(the website worker account) were not confirmed.
+(the website worker account) are not done: at the clone on 2026-12-11 no user had the
+IE Website Reader role. They are listed in [todo.md](todo.md).
 
 The import scripts and their data are outside the repository, in `~/ie_people_import/`
 (the bench user's home folder) on the development machine. The folder is self-contained (WordPress tables, CVs, photos, CMU email
@@ -68,11 +91,12 @@ sheet) and has its own README. It holds personal data: copy it to the server, do
 
 All scripts are safe to run again.
 
-## User accounts and permissions (done on ic2 and production, 2026-12-11)
+## User accounts and permissions (done, 2026-12-11)
 
 Decisions:
 
-- Login is by password for now. Microsoft (CMU) single sign-on may come later.
+- Login is by password. There is no plan for Microsoft (CMU) single sign-on: password login is
+  enough for internal use.
 - Every Employee has a User (the `@cmu.ac.th` Company Email), created with no password and no
   welcome email. Faculty do not know about the system yet.
 - Everyone has the **Employee** role only (HRMS self-service: their own Employee record), unless
@@ -143,21 +167,9 @@ assignments by IE code. Copy it to `~/ie_people_import/` on the server.
 
 To undo: restore the backup from step 2. Running the script again is safe.
 
-### Still open
+## Site permissions reset to standard (done, 2026-12-11)
 
-1. **Faculty permissions**: EDU Course CI, capstone evaluation (a Capstone Evaluator role in
-   ie_capstone_project), own travel projects (needs a Project-to-Employee link).
-2. **Capstone**: CAP doctypes are System Manager only. Add Capstone Manager / Evaluator roles
-   before the next evaluation round.
-3. **More curriculum admins**: add them to `ASSIGN` in `setup_accounts.py`, or assign the
-   IE Curriculum Admin profile in the User form.
-4. **Test accounts** for each Role Profile, on development sites only. Use `@example.com`
-   addresses: `cmu.com` is not a CMU domain, and mail to it goes to a third party.
-5. **Accounts User** (needed for journal entries) also allows other accounting documents. If that
-   is too broad, replace it with a custom role that has only Journal Entry and GL Entry.
-6. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
-
-## Site permissions reset to standard (done on ic2, 2026-12-11; production not yet)
+The patch ran on production on 2026-12-11 (17:16) and came to ic2 with the clone.
 
 The site had 446 Custom DocPerm rows on 72 doctypes. A doctype with any Custom DocPerm row ignores
 its standard permissions, so app updates no longer reached it. Most rows came from HRMS's
@@ -170,13 +182,13 @@ The patch `ie_custom.patches.reset_custom_docperms` deletes all Custom DocPerm r
 user type (the role is kept; HRMS code names it). On ic2, WT, TK, NR and a faculty member kept the
 same access, except that everyone can now pick a Currency in a link field (standard).
 
-Production: back up, pull ie_custom, `bench --site <site> migrate`, `bench restart`. The migrate
-output lists the doctypes that were reset. Then log in as WT and check the travel projects.
+For another site: back up, pull ie_custom, `bench --site <site> migrate`, `bench restart`. The
+migrate output lists the doctypes that were reset. Then log in as WT and check the travel projects.
 
 Rule from now on: do not change permissions in Role Permission Manager (it creates the copies
 again). Add roles and permissions in the IE apps, shipped as fixtures or in the doctype JSON.
 
-## Shared accounts renamed and disabled (production done, 2026-12-11; ic2 not yet)
+## Shared accounts renamed and disabled (done, 2026-12-11)
 
 Two shared accounts were renamed in the web interface (User → Rename, then Full Name), so the
 history (Created by, Modified by) says what they were, and then disabled. Nobody logs in with a
@@ -195,16 +207,17 @@ again, remove the roles first.
   Version history and Comments, and the `owner` value in a few report and chart JSON files in the
   ie_travel repository, still show the old emails. Neither affects how the site works.
 - `@example.com` gets no mail, so a password reset by email is not possible for these accounts.
-- `setup_accounts.py` keeps both accounts disabled on production (`DISABLE`). It also lists the
-  old faculty address, for ic2.
+- `setup_accounts.py` keeps both accounts disabled (`DISABLE`). It also lists the old faculty
+  address, for a site that still has it.
 
-On ic2 (development copy) the accounts still have the old names. To do the same there: back up,
-rename each User (do not tick Merge), set First Name to the Full Name above and clear Last Name,
-untick Enabled.
+The renamed accounts came to ic2 with the clone. To do the same on another site: back up, rename
+each User (do not tick Merge), set First Name to the Full Name above and clear Last Name, untick
+Enabled.
 
-## Other open items
+## Other notes
 
-- A stray custom module "Tools" shows on the Framework dock. It is similar to the
-  "ERPNext Integrations (Custom)" entry that was removed with `remove_module`. Decide whether to
-  remove it.
+- The stray "Tools" entry on the Framework dock is gone (checked on ic2, the production clone,
+  2026-12-11). No Tools module, dock row or sidebar is left. Only an inert v16 archive row
+  (`Workspace Sidebar` "Tools") remains; Frappe keeps those rows for its sidebar conversion and
+  nothing shows them, so it was left in place.
 - CRM and Support are hidden on the ERPNext dock. This is for information only.
