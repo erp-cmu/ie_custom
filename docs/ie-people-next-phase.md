@@ -155,10 +155,26 @@ To undo: restore the backup from step 2. Running the script again is safe.
    production once WT works in the system.
 6. **Accounts User** (needed for journal entries) also allows other accounting documents. If that
    is too broad, replace it with a custom role that has only Journal Entry and GL Entry.
-7. **Site-level permission overrides**: 446 Custom DocPerm rows on 72 doctypes, made in the past
-   through Role Permission Manager. They replace the standard permissions of those doctypes.
-   Review them when faculty get permissions.
-8. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
+7. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
+
+## Site permissions reset to standard (done on ic2, 2026-12-11; production not yet)
+
+The site had 446 Custom DocPerm rows on 72 doctypes. A doctype with any Custom DocPerm row ignores
+its standard permissions, so app updates no longer reached it. Most rows came from HRMS's
+"Employee Self Service" user type, which no user has: each save copied a doctype's permissions to
+add its role. The copies were stale (e.g. HR Manager missing on Additional Salary, Designation and
+Salary Component; no level-1 rows on Expense Claim, so approvers could not set the approval
+status). The few hand-made grants (HR roles on Project and Task) are covered by the Role Profiles.
+
+The patch `ie_custom.patches.reset_custom_docperms` deletes all Custom DocPerm rows and the unused
+user type (the role is kept; HRMS code names it). On ic2, WT, TK, NR and a faculty member kept the
+same access, except that everyone can now pick a Currency in a link field (standard).
+
+Production: back up, pull ie_custom, `bench --site <site> migrate`, `bench restart`. The migrate
+output lists the doctypes that were reset. Then log in as WT and check the travel projects.
+
+Rule from now on: do not change permissions in Role Permission Manager (it creates the copies
+again). Add roles and permissions in the IE apps, shipped as fixtures or in the doctype JSON.
 
 ## Other open items
 
