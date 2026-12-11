@@ -48,16 +48,16 @@ Rules that are already in the code:
 Steps 1–4 and the Faculty/Staff designation patch were done on production (2026-12). Steps 5–6
 (the website worker account) were not confirmed.
 
-The import scripts and their data are outside the repository, in `<bench>/ie_people_import/`
-on the development machine. The folder is self-contained (WordPress tables, CVs, photos, CMU email
+The import scripts and their data are outside the repository, in `~/ie_people_import/`
+(the bench user's home folder) on the development machine. The folder is self-contained (WordPress tables, CVs, photos, CMU email
 sheet) and has its own README. It holds personal data: copy it to the server, do not commit it.
 
 1. Back up the production site: `bench --site <site> backup --with-files`.
 2. Pull this app and run `bench --site <site> migrate`. The `create_ie_people_roles` patch
    creates the IE Website Reader role.
 3. From `<bench>/sites`, as the bench user:
-   `../env/bin/python -I <dir>/import_people.py <site>`
-4. `../env/bin/python -I <dir>/set_cmu_emails.py <site>` is a dry run. Read the output, then run
+   `../env/bin/python -I ~/ie_people_import/import_people.py <site>`
+4. `../env/bin/python -I ~/ie_people_import/set_cmu_emails.py <site>` is a dry run. Read the output, then run
    it again with `--commit`. Users renamed by this script must log in with their new address (the
    password does not change).
 5. Create the website worker account: a **Website User** with only the IE Website Reader role.
@@ -90,7 +90,8 @@ Decisions:
   Employee, and a Role Profile sets the user's roles exactly.
 - "Create User Permission" on the Employee limits a person to their own Employee record. It is off
   for NR (HR needs to see everyone).
-- The shared faculty account is disabled. It was used for capstone evaluation in Sep 2026.
+- The shared faculty account (`shared-faculty@example.com`) is disabled. It was used for capstone
+  evaluation in Sep 2026.
 - The 6 default ERPNext Role Profiles were deleted (patch `remove_default_role_profiles`).
 - The EDU IE, IE Capstone and IE Travel tiles show only to users who can read the app's main
   doctype (`<app>.permissions.has_app_permission`).
@@ -103,7 +104,7 @@ another site and for re-runs.
 
 The changes are in four apps (ie_custom, ie_edu, ie_travel, ie_capstone_project) and one script,
 `setup_accounts.py`, in the import folder. The script is not in a repository: it lists role
-assignments by IE code. Copy it to `<bench>/ie_people_import/` on the server.
+assignments by IE code. Copy it to `~/ie_people_import/` on the server.
 
 1. On the development machine, commit and push the four apps.
 2. On the server, back up the site:
@@ -117,7 +118,7 @@ assignments by IE code. Copy it to `<bench>/ie_people_import/` on the server.
      IE Curriculum Admin.
 5. `bench restart`, so the web workers load the new code (app tile checks, permissions).
 6. From `<bench>/sites`, as the bench user (not with sudo), dry run:
-   `<bench>/env/bin/python -I <bench>/ie_people_import/setup_accounts.py <site>`
+   `<bench>/env/bin/python -I ~/ie_people_import/setup_accounts.py <site>`
 
    Check the output:
    - one line per Employee (49), with `NEW` for each account that is created (38 on the
@@ -128,7 +129,8 @@ assignments by IE code. Copy it to `<bench>/ie_people_import/` on the server.
    - NR with all four profiles and `(sees all Employees)`, WT with IE Travel Admin, TK with
      IE Curriculum Admin, everyone else with `roles=['Employee']`;
    - `disabled` for the shared faculty account;
-   - `not linked to an Employee, left as is` for the shared admin account;
+   - `not linked to an Employee, left as is` for any other enabled account (the shared admin
+     account at the time of the rollout; it is now disabled, so it is no longer listed);
    - `DRY RUN, rolled back` at the end.
 
    Any error or an unexpected line: stop. Nothing has changed.
@@ -151,11 +153,9 @@ To undo: restore the backup from step 2. Running the script again is safe.
    IE Curriculum Admin profile in the User form.
 4. **Test accounts** for each Role Profile, on development sites only. Use `@example.com`
    addresses: `cmu.com` is not a CMU domain, and mail to it goes to a third party.
-5. **The shared admin account** (created all travel data) still has every role. Rename it (see
-   "Rename the shared accounts" below), and disable it on production once WT works in the system.
-6. **Accounts User** (needed for journal entries) also allows other accounting documents. If that
+5. **Accounts User** (needed for journal entries) also allows other accounting documents. If that
    is too broad, replace it with a custom role that has only Journal Entry and GL Entry.
-7. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
+6. **Microsoft sign-in**: needs an app registration in CMU's Microsoft tenant (CMU IT).
 
 ## Site permissions reset to standard (done on ic2, 2026-12-11; production not yet)
 
@@ -176,40 +176,31 @@ output lists the doctypes that were reset. Then log in as WT and check the trave
 Rule from now on: do not change permissions in Role Permission Manager (it creates the copies
 again). Add roles and permissions in the IE apps, shipped as fixtures or in the doctype JSON.
 
-## Rename the shared accounts (planned, not done)
+## Shared accounts renamed and disabled (production done, 2026-12-11; ic2 not yet)
 
-Two shared accounts get names that say what they were, so the history (Created by, Modified by)
-stays readable. Do it on ic2 first, then on production.
+Two shared accounts were renamed in the web interface (User → Rename, then Full Name), so the
+history (Created by, Modified by) says what they were, and then disabled. Nobody logs in with a
+shared account any more. The shared admin account still has every role: if it is ever enabled
+again, remove the roles first.
 
-| Now | New email | New Full Name | After |
+| Old email | New email | New Full Name | State |
 |---|---|---|---|
-| `erp_admin@cmu.com` ("Admin User") | `shared-admin-wt-ps@example.com` | Shared admin (WT / PS, 2024–2026) | Stays enabled for now (see Still open 5) |
-| `faculty@cmu.ac.th` ("Faculty User") | `faculty@example.com` | Shared faculty account (capstone, Sep 2026) | Disabled (it already is) |
+| `erp_admin@cmu.com` ("Admin User") | `shared-admin-wt-ps@example.com` | Shared Admin (WT / PS, 2024–2026) | Disabled |
+| `faculty@cmu.ac.th` ("Faculty User") | `shared-faculty@example.com` | Shared Faculty (2026) | Disabled |
 
-The shared admin account was used by WT (wimutita.p) and PS (pornsuda.s). It owns about 10,500
-rows on ic2: all projects, tasks, journal entries and GL entries of IE Travel. The faculty account
-was used for capstone evaluation in Sep 2026 and owns almost nothing.
+- The shared admin account was used by WT (wimutita.p) and PS (pornsuda.s). It created all
+  IE Travel data (projects, tasks, journal entries, GL entries: about 10,500 rows). The faculty
+  account was used for capstone evaluation in Sep 2026.
+- The rename updated `owner` / `modified_by` in every table and all Link fields. Old text inside
+  Version history and Comments, and the `owner` value in a few report and chart JSON files in the
+  ie_travel repository, still show the old emails. Neither affects how the site works.
+- `@example.com` gets no mail, so a password reset by email is not possible for these accounts.
+- `setup_accounts.py` keeps both accounts disabled on production (`DISABLE`). It also lists the
+  old faculty address, for ic2.
 
-Steps, in the web interface, as Administrator (or NR):
-
-1. Back up the site: `bench --site <site> backup`.
-2. User → the account → ⋯ → **Rename** (or click the title). Enter the new email. Do not tick
-   Merge. Frappe updates `owner` / `modified_by` in every table, all Link fields, user settings and
-   private workspaces. A large rename can run as a background job: wait until the User list shows
-   the new name.
-3. In the same User form, set First Name (and clear Last Name) to the new Full Name. The desk shows
-   this name, not the email.
-4. Faculty account: check that **Enabled** is off.
-5. The rename logs the account out. The password does not change; whoever still uses the shared
-   admin account logs in with the new email. `@example.com` gets no mail, so a password reset by
-   email is not possible: set a password in the User form if needed.
-6. Check: a travel Project and a Journal Entry show the new name under Created by; WT can still
-   open the travel projects.
-7. In `setup_accounts.py`, change `DISABLE = ["faculty@cmu.ac.th"]` to
-   `DISABLE = ["faculty@example.com"]`. In this note, update the lines that name the old accounts.
-
-Not changed by the rename: old text inside Version history and Comments, and the `owner` value in
-a few report and chart JSON files in the ie_travel repository. Neither affects how the site works.
+On ic2 (development copy) the accounts still have the old names. To do the same there: back up,
+rename each User (do not tick Merge), set First Name to the Full Name above and clear Last Name,
+untick Enabled.
 
 ## Other open items
 
