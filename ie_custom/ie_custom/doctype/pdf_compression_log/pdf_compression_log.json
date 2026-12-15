@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-16 10:00:00.000000",
+ "modified": "2026-12-16 11:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "IE Custom",
+ "name": "PDF Compression Log",
+ "description": "One row per PDF processed by the nightly site-wide compression (ie_custom.pdf_compress). A file is processed again only if its content changes.",
+ "in_create": 1,
+ "track_changes": 0,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "file_url",
+ "fields": [
+  {
+   "fieldname": "file_url",
+   "fieldtype": "Data",
+   "label": "File URL",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Compressed\nNot Smaller\nSkipped\nFailed",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pages",
+   "fieldtype": "Int",
+   "label": "Pages",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "original_size",
+   "fieldtype": "Int",
+   "label": "Original Size (bytes)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_size",
+   "fieldtype": "Int",
+   "label": "New Size (bytes)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "saved_percent",
+   "fieldtype": "Percent",
+   "label": "Saved",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_hash",
+   "fieldtype": "Data",
+   "label": "Original Content Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "content_hash",
+   "fieldtype": "Data",
+   "label": "Content Hash Now",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "The file's content hash after processing; a file whose hash still matches is not processed again."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "field_order": [
+  "file_url",
+  "status",
+  "pages",
+  "note",
+  "column_break_1",
+  "original_size",
+  "new_size",
+  "saved_percent",
+  "original_hash",
+  "content_hash"
+ ]
+}

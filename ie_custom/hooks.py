@@ -11,6 +11,17 @@ app_license = "mit"
 required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
+# The v16 desk shows one tile per app (only the first entry is read); the route names the sidebar first.
+add_to_apps_screen = [
+	{
+		"name": "ie_custom",
+		"logo": "/assets/ie_custom/ie_custom_logo.svg",
+		"title": "IE Custom",
+		"route": "/desk/ie-custom/ie-faculty",
+		"has_permission": "ie_custom.permissions.has_app_permission",
+	},
+]
+
 # add_to_apps_screen = [
 # 	{
 # 		"name": "ie_custom",
@@ -167,6 +178,11 @@ doc_events = {
 
 # Scheduled Tasks
 # ---------------
+
+# Site-wide PDF compression of attachments (see ie_custom/pdf_compress.py)
+scheduler_events = {
+	"daily_long": ["ie_custom.pdf_compress.run"],
+}
 
 # scheduler_events = {
 # 	"all": [
